@@ -1,14 +1,24 @@
-# FinTech Spend Analyzer
+# FinTech Spend & Risk Analyzer
 
-Python transaction analysis tool with rule-based merchant categorization, transaction risk scoring, and AI-powered spend insights using Google Gemini (`gemini-3.5-flash-lite`).
+Python CLI and rule-based transaction risk scoring engine with batch CSV processing, CSV export, and Google Gemini (`gemini-3.5-flash-lite`) financial spend summaries.
 
 ## Features
-- **Merchant Categorization (`categorize_merchant`):** Classifies merchants into `Food & Dining`, `Cloud & Software`, or `General`.
-- **Risk Scoring (`score_transaction`):** Evaluates status (`credit`, `flagged`, `completed`), amount thresholds (`50,000` and `100,000`), and high-risk keywords (`unknown`, `crypto`) to assign a `0-100` risk score and `LOW` / `MEDIUM` / `HIGH` risk level.
-- **AI Spend Insights (`summarize_spend`):** Loads `GEMINI_API_KEY` from `.env` and calls `gemini-3.5-flash-lite` via `google-genai` to generate two actionable financial tips.
+- **Merchant Categorization & Risk Scoring (`src/analyzer.py`):** Classifies transactions (`Food & Dining`, `Cloud & Software`, `Income & Credits`, `General`) and assigns `LOW`, `MEDIUM`, or `HIGH` risk scores (`0-100`).
+- **Batch CSV Load & Export:** Reads transaction CSVs (`merchant,amount,status`) via `load_and_score_csv` and exports scored results via `export_scored_csv`.
+- **Gemini Spend Summarizer:** Generates concise financial tips via `summarize_spend` using `GEMINI_API_KEY`.
+- **CLI & Unit Tests:** Supports `--csv`, `--out`, `--summary`, and `--summarize-csv` in `main.py`, tested with `pytest`.
 
 ## Setup
-1. Install dependencies:
-   ```cmd
-   pip install google-genai python-dotenv pytest anyio
+```bash
+pip install -r requirements.txt
+```
+Create `.env` in the project root:
+```env
+GEMINI_API_KEY=your_api_key_here
+```
 
+## Usage
+```bash
+python main.py --csv transactions.csv --out scored_out.csv --summarize-csv
+python -m pytest -v
+```
