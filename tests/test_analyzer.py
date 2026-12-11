@@ -52,3 +52,31 @@ def test_load_and_score_csv(tmp_path):
     assert rows[0]["risk_level"] == "LOW"
     assert rows[1]["risk_level"] == "HIGH"
     assert rows[1]["risk_score"] == 90
+
+
+def test_export_scored_csv(tmp_path):
+    rows = [
+        {
+            "merchant": "Swiggy",
+            "amount": 1200.0,
+            "status": "completed",
+            "category": "Food & Dining",
+            "risk_score": 10,
+            "risk_level": "LOW",
+        },
+        {
+            "merchant": "Unknown Crypto Exchange",
+            "amount": 120000.0,
+            "status": "flagged",
+            "category": "General",
+            "risk_score": 100,
+            "risk_level": "HIGH",
+        },
+    ]
+    out_file = tmp_path / "scored.csv"
+
+    saved = analyzer.export_scored_csv(rows, out_file)
+    assert saved.exists()
+    content = saved.read_text(encoding="utf-8")
+    assert "merchant,amount,status,category,risk_score,risk_level" in content
+    assert "Unknown Crypto Exchange,120000.0,flagged,General,100,HIGH" in content

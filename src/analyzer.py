@@ -73,3 +73,21 @@ def load_and_score_csv(csv_path: str | Path) -> list[dict]:
             )
 
     return results
+
+
+def export_scored_csv(rows: list[dict], output_path: str | Path) -> Path:
+    path = Path(output_path)
+    fieldnames = [
+        "merchant",
+        "amount",
+        "status",
+        "category",
+        "risk_score",
+        "risk_level",
+    ]
+    with path.open(mode="w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({key: row.get(key) for key in fieldnames})
+    return path
