@@ -1,4 +1,6 @@
+import csv
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from google import genai
 
@@ -45,3 +47,29 @@ def summarize_spend(summary_text: str) -> str:
         contents=f"Give 2 short financial tips for: {summary_text}",
     )
     return (response.text or "").strip()
+
+
+def load_and_score_csv(csv_path: str | Path) -> list[dict]:
+    path = Path(csv_path)
+    results: list[dict] = []
+
+    with path.open(mode="r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        for row in reader:
+            merchant = (row.get("merchant") or "").strip()
+            amount = float((row.get("amount") or "0").strip())
+            status = (row.get("status") or "completed").strip()
+
+            scored = score_transaction(merchant=merchant, amount=amount, status=status)
+            results.append(
+                {
+                    "merchant": merchant,
+                    "amount": amount,
+                    "status": status,
+                    "category": scored["category"],
+                    "risk_score": scored["risk_score"],
+                    "risk_level": scored["risk_level"],
+                }
+            )
+
+    return results

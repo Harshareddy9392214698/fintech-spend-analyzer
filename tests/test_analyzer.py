@@ -1,3 +1,4 @@
+from src import analyzer
 from src.analyzer import categorize_merchant, score_transaction
 
 
@@ -8,7 +9,6 @@ def test_categorize_merchant():
 def test_high_risk_transaction():
     result = score_transaction("Unknown Crypto Exchange", 120000.0, "flagged")
     assert result["risk_level"] == "HIGH"
-from src import analyzer
 
 
 def test_summarize_spend_missing_key(monkeypatch):
@@ -35,3 +35,20 @@ def test_summarize_spend_mocked(monkeypatch):
     monkeypatch.setattr(analyzer.genai, "Client", FakeClient)
     result = analyzer.summarize_spend("Spent 5000 on AWS")
     assert "Track recurring spend" in result
+
+
+def test_load_and_score_csv(tmp_path):
+    csv_file = tmp_path / "transactions.csv"
+    csv_file.write_text(
+        "merchant,amount,status\n"
+        "Swiggy,1200,completed\n"
+        "Crypto Vault,85000,flagged\n",
+        encoding="utf-8",
+    )
+
+    rows = analyzer.load_and_score_csv(csv_file)
+    assert len(rows) == 2
+    assert rows[0]["category"] == "Food & Dining"
+    assert rows[0]["risk_level"] == "LOW"
+    assert rows[1]["risk_level"] == "HIGH"
+    assert rows[1]["risk_score"] == 90
